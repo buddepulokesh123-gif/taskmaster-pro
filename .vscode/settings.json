@@ -1,0 +1,9 @@
+{
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.compile.nullAnalysis.mode": "automatic",
+  "files.exclude": {
+    "**/target": true,
+    "**/data": true
+  },
+  "java.jdt.ls.lombokSupport.enabled": true
+}

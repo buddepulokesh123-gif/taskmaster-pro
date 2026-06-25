@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskMaster Pro — Command Deck</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23FF9F1C%22/><text x=%2250%22 y=%2268%22 font-size=%2260%22 text-anchor=%22middle%22 fill=%22%2311161F%22 font-family=%22sans-serif%22>T</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ====================== AUTH SCREEN ====================== -->
+<section id="auth-screen" class="auth-screen">
+  <div class="auth-wrap">
+    <div class="brand-block">
+      <div class="brand-mark">
+        <span class="brand-mark__bracket">[</span>TM<span class="brand-mark__bracket">]</span>
+      </div>
+      <h1 class="brand-title">TaskMaster <span>Pro</span></h1>
+      <p class="brand-tagline">Mission control for your task list. Plan it, track it, ship it — live.</p>
+      <ul class="brand-features">
+        <li><span class="dot dot--amber"></span> Secure sign-in, your tasks only</li>
+        <li><span class="dot dot--teal"></span> Real-time sync across tabs</li>
+        <li><span class="dot dot--violet"></span> Built for desktop and mobile</li>
+      </ul>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Sign in</button>
+        <button class="auth-tab" data-tab="register">Create account</button>
+      </div>
+
+      <form id="login-form" class="auth-form active">
+        <label class="field">
+          <span class="field__label">Username</span>
+          <input type="text" name="username" autocomplete="username" required placeholder="e.g. jordan_k">
+        </label>
+        <label class="field">
+          <span class="field__label">Password</span>
+          <input type="password" name="password" autocomplete="current-password" required placeholder="••••••••">
+        </label>
+        <div class="form-error" id="login-error"></div>
+        <button type="submit" class="btn btn--primary btn--full">Sign in</button>
+        <p class="auth-hint">No account yet? <button type="button" class="link-btn" data-switch="register">Create one</button></p>
+      </form>
+
+      <form id="register-form" class="auth-form">
+        <label class="field">
+          <span class="field__label">Display name</span>
+          <input type="text" name="displayName" required placeholder="e.g. Jordan Kim">
+        </label>
+        <label class="field">
+          <span class="field__label">Username</span>
+          <input type="text" name="username" autocomplete="username" required placeholder="3–30 characters, no spaces" minlength="3" maxlength="30">
+        </label>
+        <label class="field">
+          <span class="field__label">Email</span>
+          <input type="email" name="email" autocomplete="email" required placeholder="you@example.com">
+        </label>
+        <label class="field">
+          <span class="field__label">Password</span>
+          <input type="password" name="password" autocomplete="new-password" required placeholder="At least 6 characters" minlength="6">
+        </label>
+        <div class="form-error" id="register-error"></div>
+        <button type="submit" class="btn btn--primary btn--full">Create account</button>
+        <p class="auth-hint">Already have one? <button type="button" class="link-btn" data-switch="login">Sign in</button></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== APP SHELL ====================== -->
+<div id="app-shell" class="app-shell hidden">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar__top">
+      <div class="brand-mark brand-mark--small">[<span>TM</span>]</div>
+      <span class="sidebar__product">TaskMaster Pro</span>
+    </div>
+
+    <nav class="sidebar__stats">
+      <div class="stat-card" data-status="">
+        <span class="stat-card__value" id="stat-total">0</span>
+        <span class="stat-card__label">All tasks</span>
+      </div>
+      <div class="stat-card stat-card--todo" data-status="TODO">
+        <span class="stat-card__value" id="stat-todo">0</span>
+        <span class="stat-card__label">To-do</span>
+      </div>
+      <div class="stat-card stat-card--progress" data-status="IN_PROGRESS">
+        <span class="stat-card__value" id="stat-progress">0</span>
+        <span class="stat-card__label">In progress</span>
+      </div>
+      <div class="stat-card stat-card--done" data-status="DONE">
+        <span class="stat-card__value" id="stat-done">0</span>
+        <span class="stat-card__label">Done</span>
+      </div>
+    </nav>
+
+    <div class="sidebar__bottom">
+      <div class="conn-status" id="conn-status">
+        <span class="conn-dot" id="conn-dot"></span>
+        <span id="conn-text">Connecting…</span>
+      </div>
+      <div class="user-card">
+        <div class="user-card__avatar" id="user-avatar">U</div>
+        <div class="user-card__info">
+          <span class="user-card__name" id="user-name">—</span>
+          <span class="user-card__handle" id="user-handle">—</span>
+        </div>
+      </div>
+      <button id="logout-btn" class="btn btn--ghost btn--full">Sign out</button>
+    </div>
+  </aside>
+
+  <!-- Main board -->
+  <main class="board-main">
+    <header class="board-header">
+      <div>
+        <h2 class="board-header__title">Mission board</h2>
+        <p class="board-header__sub">Drag the status of a task forward as it moves. Updates sync live.</p>
+      </div>
+      <div class="board-header__actions">
+        <input type="search" id="search-input" class="search-input" placeholder="Search tasks…">
+        <select id="priority-filter" class="filter-select">
+          <option value="">All priorities</option>
+          <option value="URGENT">Urgent</option>
+          <option value="HIGH">High</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="LOW">Low</option>
+        </select>
+        <button id="new-task-btn" class="btn btn--primary">+ New task</button>
+      </div>
+    </header>
+
+    <div class="board-columns" id="board-columns">
+      <section class="column" data-status="TODO">
+        <div class="column__head">
+          <span class="column__title">To-do</span>
+          <span class="column__count" id="count-todo">0</span>
+        </div>
+        <div class="column__list" id="list-todo"></div>
+      </section>
+
+      <section class="column" data-status="IN_PROGRESS">
+        <div class="column__head">
+          <span class="column__title">In progress</span>
+          <span class="column__count" id="count-progress">0</span>
+        </div>
+        <div class="column__list" id="list-progress"></div>
+      </section>
+
+      <section class="column" data-status="DONE">
+        <div class="column__head">
+          <span class="column__title">Done</span>
+          <span class="column__count" id="count-done">0</span>
+        </div>
+        <div class="column__list" id="list-done"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- ====================== TASK MODAL ====================== -->
+<div id="task-modal" class="modal hidden">
+  <div class="modal__backdrop" data-close-modal></div>
+  <div class="modal__panel">
+    <div class="modal__head">
+      <h3 id="modal-title">New task</h3>
+      <button class="modal__close" data-close-modal aria-label="Close">×</button>
+    </div>
+    <form id="task-form" class="modal__form">
+      <input type="hidden" name="id">
+      <label class="field">
+        <span class="field__label">Title</span>
+        <input type="text" name="title" required placeholder="What needs to get done?" maxlength="120">
+      </label>
+      <label class="field">
+        <span class="field__label">Description</span>
+        <textarea name="description" rows="3" placeholder="Add details, links, or context (optional)" maxlength="2000"></textarea>
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span class="field__label">Priority</span>
+          <select name="priority">
+            <option value="LOW">Low</option>
+            <option value="MEDIUM" selected>Medium</option>
+            <option value="HIGH">High</option>
+            <option value="URGENT">Urgent</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label">Status</span>
+          <select name="status">
+            <option value="TODO" selected>To-do</option>
+            <option value="IN_PROGRESS">In progress</option>
+            <option value="DONE">Done</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">
+        <span class="field__label">Due date</span>
+        <input type="date" name="dueDate">
+      </label>
+      <div class="form-error" id="task-form-error"></div>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--danger hidden" id="delete-task-btn">Delete</button>
+        <div class="modal__actions-right">
+          <button type="button" class="btn btn--ghost" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn--primary" id="save-task-btn">Save task</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container" class="toast-container"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
